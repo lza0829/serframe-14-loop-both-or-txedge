@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node / frontend build
+frontend/node_modules/
+frontend/dist/
+
+# 仿真编译产物（.log / 报告 / 状态 JSON 作为验收证据保留）
+data/runs/*.vvp
+*.vcd
+*.fst
+
+# 编辑器 / 系统杂项
+.DS_Store
+*.swp

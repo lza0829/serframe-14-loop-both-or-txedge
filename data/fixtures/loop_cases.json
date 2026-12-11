@@ -1,0 +1,92 @@
+{
+  "schema": "serframe.loop-cases/v1",
+  "scope": "loop_readback_only",
+  "note": "回路对读验收四套样本：全部经过发沿旁路钩与回路旁路钩的真实数据通路；单端旁观样本不纳入统计。",
+  "standards": {
+    "loop_require": {
+      "label": "收发同边",
+      "policy_dir": "loop_require",
+      "axis": "必须回路对上",
+      "rule": "tx_bytes == rx_bytes column_by_column AND tx_shape_ok",
+      "empty_rx_light": "off"
+    },
+    "loop_tx_only": {
+      "label": "只核发沿",
+      "policy_dir": "loop_tx_only",
+      "axis": "只核发送沿",
+      "rule": "tx_shape_ok only; empty/partial rx column does not fail",
+      "empty_rx_light": "green"
+    }
+  },
+  "default_standard": "loop_require",
+  "cases": [
+    {
+      "id": "S1",
+      "key": "cut_rx_empty",
+      "name": "发沿完整·收字被掐空",
+      "kind": "discriminate",
+      "hook": "tx_pass + loop_cut_all",
+      "tx_bytes": ["A5", "3C", "00", "FF"],
+      "tx_break": false,
+      "rx_allow": false,
+      "rx_keep": 0,
+      "rx_expect": [],
+      "must_flip_between_standards": true,
+      "expected_light": {
+        "loop_require": "off",
+        "loop_tx_only": "green"
+      }
+    },
+    {
+      "id": "S2",
+      "key": "tx_broken",
+      "name": "发沿故意弄坏·反向对照",
+      "kind": "reverse_control",
+      "hook": "tx_break + loop_pass",
+      "tx_bytes": ["A5"],
+      "tx_break": true,
+      "rx_allow": true,
+      "rx_keep": 99,
+      "rx_expect": [],
+      "must_flip_between_standards": false,
+      "expected_light": {
+        "loop_require": "off",
+        "loop_tx_only": "off"
+      }
+    },
+    {
+      "id": "S3",
+      "key": "aligned_ok",
+      "name": "收发完整对齐·正向对照",
+      "kind": "positive_control",
+      "hook": "tx_pass + loop_pass",
+      "tx_bytes": ["A5", "3C", "00", "FF"],
+      "tx_break": false,
+      "rx_allow": true,
+      "rx_keep": 99,
+      "rx_expect": ["A5", "3C", "00", "FF"],
+      "must_flip_between_standards": false,
+      "expected_light": {
+        "loop_require": "green",
+        "loop_tx_only": "green"
+      }
+    },
+    {
+      "id": "S4",
+      "key": "cut_rx_partial",
+      "name": "只掐空部分接收字节",
+      "kind": "partial_cut",
+      "hook": "tx_pass + loop_cut_partial_keep_2",
+      "tx_bytes": ["A5", "3C", "00", "FF"],
+      "tx_break": false,
+      "rx_allow": "partial",
+      "rx_keep": 2,
+      "rx_expect": ["A5", "3C"],
+      "must_flip_between_standards": true,
+      "expected_light": {
+        "loop_require": "off",
+        "loop_tx_only": "green"
+      }
+    }
+  ]
+}
